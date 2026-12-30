@@ -47,6 +47,8 @@ import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import app.orchard.tv.frame.FrameFeed
+import app.orchard.tv.frame.HomeFrame
 import app.orchard.tv.MainActivity
 import app.orchard.tv.system.SystemScreensaver
 import androidx.compose.ui.text.style.TextOverflow
@@ -147,7 +149,39 @@ fun Screensaver(visible: Boolean, apps: List<AppEntry>, now: LocalDateTime, skip
             }
         }
     }
+    // Over whatever plays, but not over the clock screensaver, whose clock wanders the whole screen.
+    val frameUrl = FrameFeed.url
+    if (frameUrl != null && (carry != null || Wallpapers.screensaver in FRAMED_SAVERS)) AnimatedVisibility(
+        visible = visible,
+        enter = fadeIn(tween(1200, easing = Motion.EaseOut)),
+        exit = fadeOut(tween(220, easing = Motion.EaseOut)),
+        modifier = Modifier.fillMaxSize(),
+    ) {
+        // It wanders with the screensaver's words, so its edges do not sit on the same pixels all night.
+        val drift = saverDrift(now)
+        Box(Modifier.fillMaxSize()) {
+            HomeFrame(
+                url = frameUrl,
+                scale = SAVER_FRAME_SCALE,
+                active = visible,
+                modifier = Modifier
+                    // Across from the clock.
+                    .align(if (AerialSettings.clockRight) Alignment.CenterStart else Alignment.CenterEnd)
+                    .padding(horizontal = SaverClockSide)
+                    .graphicsLayer {
+                        val d = drift()
+                        translationX = d.x.toPx(); translationY = d.y.toPx()
+                        compositingStrategy = CompositingStrategy.ModulateAlpha
+                    },
+            )
+        }
+    }
 }
+
+private val FRAMED_SAVERS = setOf(ScreensaverMode.Aerial, ScreensaverMode.Photos, ScreensaverMode.Videos)
+
+/** The photo frame on the screensaver against its size on Home: about three quarters of the screen's height. */
+private const val SAVER_FRAME_SCALE = 1.45f
 
 /**
  * Left / right on the remote while the screensaver is up. The host (MainActivity on Home,

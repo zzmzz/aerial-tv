@@ -302,6 +302,7 @@ class MainActivity : ComponentActivity() {
         // A receiver may have started the wallpapers with the app's size; Home's window is the one.
         Wallpapers.fitScreen(this)
         Weather.init(this)
+        app.orchard.tv.frame.FrameFeed.init(this)
         Updates.init(this)
         lifecycleScope.launch(Dispatchers.IO) { SelfCompile.init(this@MainActivity) }
         CustomIcons.init(this)

@@ -4,6 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import app.orchard.tv.apps.TileSheet
+import app.orchard.tv.frame.FrameFeed
 import app.orchard.tv.settings.AerialSettings
 import app.orchard.tv.settings.Restricted
 import app.orchard.tv.settings.Effects
@@ -246,6 +247,12 @@ class ConfigReceiver : BroadcastReceiver() {
             for (key in cecKeys) edit.putString(key, intent.getStringExtra(key)?.takeIf { it.isNotBlank() })
             edit.commit()
             HomeGuardService.refreshCecHome()
+        }
+        // ... --es home_frame_url http://<server>/<key>   (the photo frame and message board on Home,
+        //                                 see FrameFeed; "" takes them off. Not echoed: it holds a key)
+        intent.getStringExtra("home_frame_url")?.let { address ->
+            resultData = if (FrameFeed.choose(context, address)) "home_frame=${if (FrameFeed.url == null) "off" else "on"}" else "home_frame_url is not an http address; kept"
+            return
         }
         val forgot = intent.getBooleanExtra("forget_input_crash", false) && HomeGuardService.forgetMotionCrash(context)
         GuardSetup.ensureEnabled(context)

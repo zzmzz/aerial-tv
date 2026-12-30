@@ -80,6 +80,9 @@ import app.orchard.tv.R
 import app.orchard.tv.settings.AerialSettings
 import app.orchard.tv.settings.Restricted
 import app.orchard.tv.guard.KidsWatch
+import app.orchard.tv.frame.FrameFeed
+import app.orchard.tv.frame.HomeFrame
+import app.orchard.tv.frame.HomeFrameSize
 import app.orchard.tv.apps.AppEntry
 import app.orchard.tv.ui.control.ControlCenter
 import app.orchard.tv.ui.wallpaper.SheetCovers
@@ -149,6 +152,12 @@ private object ControlCenterWarmed { var done = false }
 private const val CC_WARM_AFTER_MS = 3_000L
 
 private val GridMargin = 56.dp
+
+/** Top of the photo frame: just under the status pill (28 dp down, 34 tall). */
+private val FrameTop = 70.dp
+
+/** The least left between the message board and the shelf. */
+private val FrameGap = 9.dp
 
 /** The highest the row above may sit once Home has scrolled into the grid: clear of the status pill. */
 private val RowAboveTop = 72.dp
@@ -807,6 +816,28 @@ fun HomeScreen(
                             },
                         toSaver = { toSaver.value },
                         saving = vm.screensaverVisible,
+                    )
+                }
+
+                // The owner's photo frame and message board, between the status pill and the shelf. It
+                // goes as the clock does, and leaves the corner to a large clock on the right.
+                val frameUrl = FrameFeed.url
+                val frameRoom = metrics.topRowY - (if (hasPlate) PlatePadV else 0.dp) - FrameTop - FrameGap
+                val frameScale = HomeFrameSize.scaleFor(frameRoom.value)
+                if (frameUrl != null && frameScale != null && !(AerialSettings.largeClock && clockRight)) {
+                    HomeFrame(
+                        url = frameUrl,
+                        scale = frameScale,
+                        active = !vm.screensaverVisible,
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .padding(top = FrameTop, end = metrics.margin)
+                            .graphicsLayer {
+                                alpha = if (stillCarry?.covered == true) 0f else
+                                    (1f - (scroll.value / collapsePx * 1.6f).coerceIn(0f, 1f)) * (1f - (toSaver.value * 2.5f).coerceIn(0f, 1f))
+                                // No offscreen buffer: it would clip the frame's shadow.
+                                compositingStrategy = CompositingStrategy.ModulateAlpha
+                            },
                     )
                 }
 

@@ -10,6 +10,9 @@
      The weather and location services use Let's Encrypt, whose root older TVs do not trust; they
      serve the same over HTTP, and Weather falls back to that. -->
 <network-security-config>
+    <!-- This fork: the photo frame's server is on the owner's own network, at an address set over ADB
+         (FrameFeed), and speaks plain HTTP. Addresses there cannot be named here in advance. -->
+    <base-config cleartextTrafficPermitted="true" />
     <domain-config cleartextTrafficPermitted="true">
         <domain includeSubdomains="false">sylvan.apple.com</domain>
         <trust-anchors>

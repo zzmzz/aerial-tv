@@ -50,6 +50,7 @@ import java.util.Locale
 object Updates {
     private const val TAG = "AerialUpdates"
     private const val PREFS = "updates"
+    private const val OWN_BUILD = true
     private const val VERSION_URL = "https://aerial.qust.me/download/version.txt"
     private const val NOTES_URL = "https://aerial.qust.me/download/notes.json"
 
@@ -91,6 +92,9 @@ object Updates {
         started = true
         appContext = context.applicationContext
         prefs = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        // This fork is signed with its own key: Android would refuse an official release over it, so
+        // none is offered. New versions are merged and built from source.
+        if (OWN_BUILD) return
         available = prefs.getString("latest", null)?.takeIf { newer(it, current) }
         checker = UpdateCheck(
             scope = scope,
