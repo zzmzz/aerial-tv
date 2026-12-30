@@ -45,19 +45,19 @@ object HomeFrameSize {
 }
 
 /**
- * The owner's photos in a walnut frame with a message board hung under it. Display only: nothing
+ * The owner's photos in a walnut frame, with a message board hung under it when [note]. Display only: nothing
  * here takes focus. It reads the server while Home is in front and [active]; when the server has not
  * answered for a while the frame goes, and comes back with the next answer.
  */
 @Composable
-fun HomeFrame(url: String, scale: Float, active: Boolean, modifier: Modifier = Modifier) {
+fun HomeFrame(url: String, scale: Float, active: Boolean, modifier: Modifier = Modifier, note: Boolean = true) {
     val context = LocalContext.current
     val density = LocalDensity.current.density
     val owner = LocalLifecycleOwner.current
     var frame by remember(url, scale) { mutableStateOf<ImageBitmap?>(null) }
     var board by remember(url, scale) { mutableStateOf<ImageBitmap?>(null) }
 
-    LaunchedEffect(url, scale, density, active, owner) {
+    LaunchedEffect(url, scale, density, active, note, owner) {
         if (!active) return@LaunchedEffect
         // Kept over a trip to another app: only a change is drawn again.
         var painter: FramePainter? = null
@@ -69,7 +69,7 @@ fun HomeFrame(url: String, scale: Float, active: Boolean, modifier: Modifier = M
                 val wait = try {
                     val state = withContext(Dispatchers.IO) { FrameFeed.state(url) }
                     val p = painter ?: withContext(Dispatchers.Default) { FramePainter(context, density * scale) }.also { painter = it }
-                    if (state.message != messageShown) {
+                    if (note && state.message != messageShown) {
                         board = if (state.message.isEmpty()) null else withContext(Dispatchers.Default) {
                             p.board(state.message, HomeFrameSize.BOARD_WIDTH, HomeFrameSize.BOARD).asImageBitmap()
                         }
@@ -106,10 +106,11 @@ fun HomeFrame(url: String, scale: Float, active: Boolean, modifier: Modifier = M
     }
 
     val pad = FramePainter.PAD
-    Box(modifier.size((HomeFrameSize.WIDTH * scale).dp, (HomeFrameSize.HEIGHT * scale).dp)) {
+    Box(modifier.size((HomeFrameSize.WIDTH * scale).dp, ((if (note) HomeFrameSize.HEIGHT else HomeFrameSize.FRAME) * scale).dp)) {
         Crossfade(frame, Modifier.offset((-pad * scale).dp, (-pad * scale).dp).bleed(HomeFrameSize.WIDTH, HomeFrameSize.FRAME, scale), tween(700), label = "photo") {
             Picture(it)
         }
+        if (!note) return@Box
         val boardLeft = (HomeFrameSize.WIDTH - HomeFrameSize.BOARD_WIDTH) / 2
         Crossfade(
             board,

@@ -164,6 +164,7 @@ fun Screensaver(visible: Boolean, apps: List<AppEntry>, now: LocalDateTime, skip
                 url = frameUrl,
                 scale = SAVER_FRAME_SCALE,
                 active = visible,
+                note = false,
                 modifier = Modifier
                     // Across from the clock.
                     .align(if (AerialSettings.clockRight) Alignment.CenterStart else Alignment.CenterEnd)
@@ -180,7 +181,7 @@ fun Screensaver(visible: Boolean, apps: List<AppEntry>, now: LocalDateTime, skip
 
 private val FRAMED_SAVERS = setOf(ScreensaverMode.Aerial, ScreensaverMode.Photos, ScreensaverMode.Videos)
 
-/** The photo frame on the screensaver against its size on Home: about three quarters of the screen's height. */
+/** The photo frame on the screensaver against its size on Home: a little over half the screen's height. */
 private const val SAVER_FRAME_SCALE = 1.45f
 
 /**
